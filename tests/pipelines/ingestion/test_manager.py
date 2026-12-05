@@ -1,7 +1,7 @@
 from pipelines.ingestion.manager import DatasetManager
 
 
-def test_should_return_registered_dataset():
+def test_should_return_registered_dataset() -> None:
     manager = DatasetManager()
 
     dataset = manager.get("olist")
@@ -10,7 +10,7 @@ def test_should_return_registered_dataset():
     assert len(dataset.files) > 0
 
 
-def test_should_list_registered_datasets():
+def test_should_list_registered_datasets() -> None:
     manager = DatasetManager()
 
     datasets = manager.list()

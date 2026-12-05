@@ -1,7 +1,7 @@
 from pipelines.ingestion.models import Dataset, DatasetFile
 
 
-def test_dataset_should_have_files():
+def test_dataset_should_have_files() -> None:
     dataset = Dataset(
         name="olist",
         description="Brazilian E-Commerce Dataset",

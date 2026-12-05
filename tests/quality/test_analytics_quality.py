@@ -49,24 +49,24 @@ def create_analytics_database(tmp_path: Path) -> Database:
 
         CREATE TABLE analytics.customer_metrics (
             customer_unique_id VARCHAR,
-            total_orders INTEGER,
-            total_items INTEGER,
-            total_spent DECIMAL(18, 2),
-            average_order_value DECIMAL(18, 2),
+            total_orders BIGINT,
+            total_items HUGEINT,
+            total_spent DOUBLE,
+            average_order_value DOUBLE,
             first_order_date TIMESTAMP,
             last_order_date TIMESTAMP,
-            customer_lifetime_days INTEGER
+            customer_lifetime_days BIGINT
         );
 
         CREATE TABLE analytics.customer_rfm (
             customer_unique_id VARCHAR,
-            recency INTEGER,
-            frequency INTEGER,
-            monetary DECIMAL(18, 2),
-            recency_score INTEGER,
-            frequency_score INTEGER,
-            monetary_score INTEGER,
-            rfm_score INTEGER,
+            recency BIGINT,
+            frequency BIGINT,
+            monetary DOUBLE,
+            recency_score BIGINT,
+            frequency_score BIGINT,
+            monetary_score BIGINT,
+            rfm_score BIGINT,
             segment VARCHAR
         );
         """
@@ -93,9 +93,9 @@ def create_analytics_database(tmp_path: Path) -> Database:
                 '2024-01-05 10:00:00',
                 '2024-01-10 10:00:00',
                 1,
-                90.00,
+                155.00,
                 10.00,
-                100.00
+                165.00
             ),
             (
                 'order-2',

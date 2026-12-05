@@ -40,20 +40,20 @@ def create_raw_database(tmp_path: Path) -> Database:
 
         CREATE TABLE raw.order_items (
             order_id VARCHAR,
-            order_item_id INTEGER,
+            order_item_id BIGINT,
             product_id VARCHAR,
             seller_id VARCHAR,
             shipping_limit_date TIMESTAMP,
-            price DECIMAL(18, 2),
-            freight_value DECIMAL(18, 2)
+            price DOUBLE,
+            freight_value DOUBLE
         );
 
         CREATE TABLE raw.order_payments (
             order_id VARCHAR,
-            payment_sequential INTEGER,
+            payment_sequential BIGINT,
             payment_type VARCHAR,
-            payment_installments INTEGER,
-            payment_value DECIMAL(18, 2)
+            payment_installments BIGINT,
+            payment_value DOUBLE
         );
 
         CREATE TABLE raw.products (
@@ -130,6 +130,9 @@ def create_raw_database(tmp_path: Path) -> Database:
         INSERT INTO raw.order_payments VALUES
             ('order-1', 1, 'credit_card', 2, 100.00),
             ('order-2', 1, 'credit_card', 3, 200.00);
+
+        INSERT INTO raw.products VALUES
+            ('product-1', 'health_beauty', 40, 300, 1, 500, 20, 10, 15);
         """
     )
 
@@ -273,15 +276,15 @@ def test_foreign_key_should_fail_for_orphan_records(
         """
         INSERT INTO raw.orders VALUES
             (
-                'order-1',
-                'customer-1',
+                'order-3',
+                'customer-999',
                 'delivered',
-                '2024-01-01 10:00:00',
-                '2024-01-01 11:00:00',
-                '2024-01-02 10:00:00',
-                '2024-01-05 10:00:00',
-                '2024-01-10 10:00:00'
-            ),
+                '2024-01-03 10:00:00',
+                '2024-01-03 11:00:00',
+                '2024-01-04 10:00:00',
+                '2024-01-07 10:00:00',
+                '2024-01-12 10:00:00'
+            );
         """
     )
 
