@@ -84,10 +84,14 @@ def test_customer_rfm_should_generate_scores(tmp_path: Path) -> None:
     assert customer3[2] == 1
     assert float(customer3[3]) == 50.00
 
+    assert customer1[4] > customer2[4] > customer3[4]
+    assert customer1[5] > customer2[5] > customer3[5]
+    assert customer1[6] > customer2[6] > customer3[6]
+
     for row in result:
         recency_score = row[4]
-        frequency_score = row[4]
-        monetary_score = row[4]
+        frequency_score = row[5]
+        monetary_score = row[6]
         rfm_score = row[7]
         segment = row[8]
 

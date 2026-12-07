@@ -12,11 +12,14 @@ class CustomerMetrics:
             CREATE OR REPLACE TABLE analytics.customer_metrics AS
 
             WITH delivered_orders AS (
-                SELECT *
-                FROM analytics.order_metrics AS om
-                INNER JOIN raw.orders o
-                    ON om.order_id = o.order_id
-                WHERE o.order_status = 'delivered'
+                SELECT
+                    order_id,
+                    customer_id,
+                    total_items,
+                    payment_value,
+                    order_purchase_timestamp
+                FROM analytics.order_metrics
+                WHERE order_status = 'delivered'
             )
 
             SELECT

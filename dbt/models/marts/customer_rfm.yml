@@ -1,0 +1,72 @@
+
+version: 2
+
+models:
+  - name: customer_rfm
+    description: >
+      Customer segmentation based on Recency, Frequency,
+      and Monetary metrics calculated from delivered orders.
+
+    columns:
+      - name: customer_unique_id
+        description: "Unique customer identifier."
+        data_tests:
+          - unique
+          - not_null
+
+      - name: recency
+        description: "Days since the customer's last delivered order."
+        data_tests:
+          - not_null
+
+      - name: frequency
+        description: "Number of delivered orders."
+        data_tests:
+          - not_null
+
+      - name: monetary
+        description: "Total payment value from delivered orders."
+        data_tests:
+          - not_null
+
+      - name: recency_score
+        description: "Recency score from 1 to 5."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4, 5]
+
+      - name: frequency_score
+        description: "Frequency score from 1 to 5."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4, 5]
+
+      - name: monetary_score
+        description: "Monetary score from 1 to 5."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4, 5]
+
+      - name: rfm_score
+        description: "Sum of the three RFM scores."
+        data_tests:
+          - not_null
+
+      - name: segment
+        description: "Customer segment derived from the total RFM score."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - Champions
+                  - Loyal Customers
+                  - Potential Loyalists
+                  - At Risk
+                  - Lost

@@ -1,0 +1,33 @@
+version: 2
+
+models:
+  - name: customer_cohorts
+    description: >
+      Monthly customer retention analysis grouped by the month
+      of each customer's first delivered purchase.
+
+    columns:
+      - name: cohort_month
+        description: "Month of the customer's first delivered purchase."
+        data_tests:
+          - not_null
+
+      - name: months_since_first_purchase
+        description: "Number of months elapsed since the cohort month."
+        data_tests:
+          - not_null
+
+      - name: customers
+        description: "Total number of customers in the original cohort."
+        data_tests:
+          - not_null
+
+      - name: retained_customers
+        description: "Number of customers purchasing in the respective month."
+        data_tests:
+          - not_null
+
+      - name: retention_rate
+        description: "Percentage of the original cohort retained in the month."
+        data_tests:
+          - not_null

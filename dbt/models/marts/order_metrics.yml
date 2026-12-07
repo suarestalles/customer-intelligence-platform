@@ -1,0 +1,19 @@
+
+version: 2
+
+models:
+  - name: order_metrics
+    description: >
+      Consolidated order-level metrics combining orders, items, and payment information.
+
+    columns:
+      - name: order_id
+        description: "Unique identifier of the order."
+        data_tests:
+          - unique
+          - not_null
+
+      - name: customer_id
+        description: "Customer associated with the order."
+        data_tests:
+          - not_null

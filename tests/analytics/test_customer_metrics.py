@@ -20,15 +20,10 @@ def test_customer_metrics_should_aggregate_orders(tmp_path: Path) -> None:
             customer_unique_id VARCHAR
         );
 
-        CREATE TABLE raw.orders (
-            order_id VARCHAR,
-            customer_id VARCHAR,
-            order_status VARCHAR
-        );
-
         CREATE TABLE analytics.order_metrics (
             order_id VARCHAR,
             customer_id VARCHAR,
+            order_status VARCHAR,
             total_items INTEGER,
             payment_value DECIMAL(10, 2),
             order_purchase_timestamp TIMESTAMP
@@ -40,23 +35,8 @@ def test_customer_metrics_should_aggregate_orders(tmp_path: Path) -> None:
     database.execute(
         """
         INSERT INTO raw.customers VALUES
-            ('customer-1', 'unique-1');
-        """
-    )
-
-    database.execute(
-        """
-        INSERT INTO raw.orders VALUES
-            (
-                'order-1',
-                'customer-1',
-                'delivered'
-            ),
-            (
-                'order-2',
-                'customer-1',
-                'delivered'
-            );
+            ('customer-1', 'unique-1'),
+            ('customer-2', 'unique-2');
         """
     )
 
@@ -66,6 +46,7 @@ def test_customer_metrics_should_aggregate_orders(tmp_path: Path) -> None:
             (
                 'order-1',
                 'customer-1',
+                'delivered',
                 2,
                 100.00,
                 '2026-01-01 10:00:00'
@@ -73,9 +54,18 @@ def test_customer_metrics_should_aggregate_orders(tmp_path: Path) -> None:
             (
                 'order-2',
                 'customer-1',
+                'delivered',
                 3,
                 200.00,
                 '2026-01-11 10:00:00'
+            ),
+            (
+                'order-3',
+                'customer-2',
+                'canceled',
+                4,
+                150.00,
+                '2026-01-15 10:00:00'
             );
         """
     )
@@ -96,6 +86,7 @@ def test_customer_metrics_should_aggregate_orders(tmp_path: Path) -> None:
             last_order_date,
             customer_lifetime_days
         FROM analytics.customer_metrics
+        ORDER BY customer_unique_id
         """
     )
 
@@ -106,10 +97,18 @@ def test_customer_metrics_should_aggregate_orders(tmp_path: Path) -> None:
             5,
             300.00,
             150.00,
-            # DuckDB pode retornar os timestamps como datetime.
-            # Ajustaremos a asserção caso necessário.
             datetime(2026, 1, 1, 10, 0, 0),
             datetime(2026, 1, 11, 10, 0, 0),
             10,
-        )
+        ),
+        (
+            "unique-2",
+            0,
+            0,
+            0.00,
+            0.00,
+            None,
+            None,
+            None,
+        ),
     ]

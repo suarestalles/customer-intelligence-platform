@@ -1,0 +1,42 @@
+version: 2
+
+models:
+  - name: customer_features
+    description: >
+      Consolidated customer analytics dataset combining customer metrics
+      and RFM segmentation for downstream applications and dashboards.
+
+    columns:
+      - name: customer_unique_id
+        description: "Unique identifier of the customer."
+        data_tests:
+          - unique
+          - not_null
+
+      - name: total_orders
+        description: "Number of delivered orders."
+        data_tests:
+          - not_null
+
+      - name: total_spent
+        description: "Total payment value across delivered orders."
+        data_tests:
+          - not_null
+
+      - name: rfm_score
+        description: "Sum of the three RFM scores."
+        data_tests:
+          - not_null
+
+      - name: segment
+        description: "Customer segment derived from the total RFM score."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - Champions
+                  - Loyal Customers
+                  - Potential Loyalists
+                  - At Risk
+                  - Lost

@@ -625,7 +625,7 @@ def raw_quality_checks(
                     database,
                     "raw",
                     table,
-                    columns,
+                    tuple(columns),
                 )
             )
 
@@ -765,6 +765,48 @@ def raw_quality_checks(
     return results
 
 
+def customer_cohorts_values_valid(
+    database: Database,
+) -> QualityCheckResult:
+    result = database.query(
+        """
+        SELECT COUNT(*)
+        FROM analytics.customer_cohorts
+        WHERE cohort_month IS NULL
+           OR months_since_first_purchase IS NULL
+           OR customers IS NULL
+           OR customers <= 0
+           OR retained_customers IS NULL
+           OR retained_customers < 0
+           OR retained_customers > customers
+           OR months_since_first_purchase < 0
+           OR retention_rate IS NULL
+           OR retention_rate NOT BETWEEN 0 AND 100
+           OR ABS(
+                retention_rate
+                - ROUND(
+                    100.0 * retained_customers / NULLIF(customers, 0),
+                    2
+                )
+           ) > 0.01
+        """
+    )
+
+    invalid_count = result[0][0]
+    passed = invalid_count == 0
+
+    return _result(
+        name="analytics.customer_cohorts_values_valid",
+        passed=passed,
+        message=(
+            "Customer cohort metrics are valid."
+            if passed
+            else f"Found {invalid_count} cohorts with invalid metric values."
+        ),
+        invalid_count=invalid_count,
+    )
+
+
 def analytics_quality_checks(
     database: Database,
 ) -> list[QualityCheckResult]:
@@ -774,6 +816,8 @@ def analytics_quality_checks(
         "order_metrics",
         "customer_metrics",
         "customer_rfm",
+        "customer_features",
+        "customer_cohorts",
     )
 
     for table in required_tables:
@@ -790,7 +834,7 @@ def analytics_quality_checks(
                     database,
                     "analytics",
                     table,
-                    columns,
+                    tuple(columns),
                 )
             )
 
@@ -861,6 +905,43 @@ def analytics_quality_checks(
                 rfm_score_consistent(database),
                 rfm_segments_valid(database),
             ]
+        )
+
+    if table_exists(database, "analytics", "customer_cohorts").passed:
+        results.append(
+            unique_combination(
+                database,
+                "analytics",
+                "customer_cohorts",
+                ("cohort_month", "months_since_first_purchase"),
+            )
+        )
+        results.append(customer_cohorts_values_valid(database))
+
+    if table_exists(database, "analytics", "customer_features").passed:
+        results.append(
+            unique_column(
+                database,
+                "analytics",
+                "customer_features",
+                "customer_unique_id",
+            )
+        )
+
+    if (
+        table_exists(database, "analytics", "customer_features").passed
+        and table_exists(database, "analytics", "customer_rfm").passed
+    ):
+        results.append(
+            foreign_key_integrity(
+                database,
+                "analytics",
+                "customer_features",
+                "customer_unique_id",
+                "analytics",
+                "customer_rfm",
+                "customer_unique_id",
+            )
         )
 
     return results

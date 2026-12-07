@@ -21,6 +21,7 @@ def create_test_database(database_path: Path) -> Database:
         CREATE TABLE raw.orders (
             order_id VARCHAR,
             customer_id VARCHAR,
+            order_status VARCHAR,
             order_purchase_timestamp TIMESTAMP
         )
     """)
@@ -34,12 +35,12 @@ def create_test_database(database_path: Path) -> Database:
 
     database.execute("""
         INSERT INTO raw.orders VALUES
-            ('O1', 'C1', '2024-01-15 10:00:00'),
-            ('O2', 'C1', '2024-02-10 11:00:00'),
-            ('O3', 'C1', '2024-04-20 12:00:00'),
-            ('O4', 'C2', '2024-03-05 09:00:00'),
-            ('O5', 'C2', '2024-03-20 14:00:00'),
-            ('O6', 'C2', '2024-05-10 15:00:00')
+            ('O1', 'C1', 'delivered', '2024-01-15 10:00:00'),
+            ('O2', 'C1', 'delivered', '2024-02-10 11:00:00'),
+            ('O3', 'C1', 'delivered', '2024-04-20 12:00:00'),
+            ('O4', 'C2', 'delivered', '2024-03-05 09:00:00'),
+            ('O5', 'C2', 'delivered', '2024-03-20 14:00:00'),
+            ('O6', 'C2', 'delivered', '2024-05-10 15:00:00')
     """)
 
     return database
@@ -127,7 +128,7 @@ def test_customer_cohorts_should_ignore_orders_without_purchase_date(
 
     database.execute("""
         INSERT INTO raw.orders VALUES
-            ('O7', 'C3', NULL)
+            ('O7', 'C3', 'delivered', NULL)
     """)
 
     cohorts.build()
@@ -146,3 +147,48 @@ def test_customer_cohorts_should_ignore_orders_without_purchase_date(
     """)
 
     assert after == before
+
+
+def test_customer_cohorts_should_ignore_non_delivered_orders(
+    tmp_path: Path,
+) -> None:
+    database_path = tmp_path / "warehouse" / "test.duckdb"
+    database = create_test_database(database_path)
+
+    database.execute("""
+        INSERT INTO raw.customers VALUES
+            ('C4', 'U4')
+    """)
+
+    database.execute("""
+        INSERT INTO raw.orders VALUES
+            ('O7', 'C4', 'canceled', '2024-01-10 10:00:00'),
+            ('O8', 'C1', 'canceled', '2024-01-20 10:00:00')
+    """)
+
+    database.execute("""
+        INSERT INTO raw.orders VALUES
+            ('O7', 'C3', 'delivered', NULL)
+    """)
+
+    cohorts = CustomerCohorts(database)
+    cohorts.build()
+
+    result = database.query("""
+        SELECT COUNT(*)
+        FROM analytics.customer_cohorts
+        WHERE cohort_month = DATE '2024-01-01'
+    """)
+
+    # U4 não deve formar uma coorte e o pedido
+    # cancelado de U1 não deve alterar sua retenção.
+    assert result[0][0] == 3
+
+    customer_count = database.query("""
+        SELECT customers
+        FROM analytics.customer_cohorts
+        WHERE cohort_month = DATE '2024-01-01'
+          AND months_since_first_purchase = 0
+    """)
+
+    assert customer_count == [(1,)]

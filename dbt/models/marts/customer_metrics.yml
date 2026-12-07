@@ -1,0 +1,35 @@
+
+version: 2
+
+models:
+  - name: customer_metrics
+    description: >
+      Customer-level metrics calculated from delivered orders, 
+      preserving customers without delivered purchases.
+
+    columns:
+      - name: customer_unique_id
+        description: "Unique identifier of the customer."
+        data_tests:
+          - unique
+          - not_null
+
+      - name: total_orders
+        description: "Number of delivered orders."
+        data_tests:
+          - not_null
+
+      - name: total_items
+        description: "Total number of items across delivered orders."
+        data_tests:
+          - not_null
+
+      - name: total_spent
+        description: "Total payment value across delivered orders."
+        data_tests:
+          - not_null
+
+      - name: average_order_value
+        description: "Average payment value per delivered order."
+        data_tests:
+          - not_null

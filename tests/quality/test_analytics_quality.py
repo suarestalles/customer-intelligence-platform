@@ -2,6 +2,7 @@ from pathlib import Path
 
 from pipelines.quality.checks import (
     analytics_quality_checks,
+    customer_cohorts_values_valid,
     customer_metrics_dates_valid,
     customer_metrics_lifetime_valid,
     order_metrics_match_raw_orders,
@@ -68,6 +69,33 @@ def create_analytics_database(tmp_path: Path) -> Database:
             monetary_score BIGINT,
             rfm_score BIGINT,
             segment VARCHAR
+        );
+
+        CREATE TABLE analytics.customer_features (
+            customer_unique_id VARCHAR,
+            total_orders BIGINT,
+            total_items HUGEINT,
+            total_spent DOUBLE,
+            average_order_value DOUBLE,
+            first_order_date TIMESTAMP,
+            last_order_date TIMESTAMP,
+            customer_lifetime_days BIGINT,
+            recency BIGINT,
+            frequency BIGINT,
+            monetary DOUBLE,
+            recency_score BIGINT,
+            frequency_score BIGINT,
+            monetary_score BIGINT,
+            rfm_score BIGINT,
+            segment VARCHAR
+        );
+
+        CREATE TABLE analytics.customer_cohorts (
+            cohort_month DATE,
+            months_since_first_purchase BIGINT,
+            customers BIGINT,
+            retained_customers BIGINT,
+            retention_rate DOUBLE
         );
         """
     )
@@ -148,6 +176,49 @@ def create_analytics_database(tmp_path: Path) -> Database:
             ),
             (
                 'unique-2',
+                0,
+                2,
+                200.00,
+                5,
+                4,
+                5,
+                14,
+                'Champions'
+            );
+
+        INSERT INTO analytics.customer_cohorts VALUES
+            ('2017-01-01', 0, 100, 100, 100.0),
+            ('2017-01-01', 1, 100, 80, 80.0),
+            ('2017-02-01', 0, 50, 50, 100.0);
+
+        INSERT INTO analytics.customer_features VALUES
+            (
+                'unique-1',
+                1,
+                2,
+                165.00,
+                165.00,
+                '2026-01-01 10:00:00',
+                '2026-01-01 10:00:00',
+                0,
+                10,
+                1,
+                165.00,
+                3,
+                3,
+                3,
+                9,
+                'Potential Loyalists'
+            ),
+            (
+                'unique-2',
+                1,
+                1,
+                200.00,
+                200.00,
+                '2026-01-02 10:00:00',
+                '2026-01-02 10:00:00',
+                0,
                 0,
                 2,
                 200.00,
@@ -382,3 +453,157 @@ def test_analytics_quality_suite_should_pass(
             print("DETAILS:", result.details)
 
     assert all(result.passed for result in results)
+
+
+def test_customer_features_should_reference_existing_rfm_customers(tmp_path: Path) -> None:
+    database = create_analytics_database(tmp_path)
+
+    results = analytics_quality_checks(database)
+
+    check = next(
+        result
+        for result in results
+        if result.name
+        == (
+            "foreign_key:analytics.customer_features.customer_unique_id"
+            "->analytics.customer_rfm.customer_unique_id"
+        )
+    )
+
+    assert check.passed
+
+
+def test_customer_features_should_fail_with_orphan_rfm_customer(tmp_path: Path) -> None:
+    database = create_analytics_database(tmp_path)
+
+    database.execute(
+        """
+        INSERT INTO analytics.customer_features (customer_unique_id)
+        VALUES ('customer-orphan')
+        """
+    )
+
+    results = analytics_quality_checks(database)
+
+    check = next(
+        result
+        for result in results
+        if result.name
+        == (
+            "foreign_key:analytics.customer_features.customer_unique_id"
+            "->analytics.customer_rfm.customer_unique_id"
+        )
+    )
+
+    assert not check.passed
+
+
+def test_customer_cohorts_should_have_unique_periods(
+    tmp_path: Path,
+) -> None:
+    database = create_analytics_database(tmp_path)
+
+    results = analytics_quality_checks(database)
+
+    check = next(
+        result
+        for result in results
+        if result.name
+        == ("unique:analytics.customer_cohorts.cohort_month,months_since_first_purchase")
+    )
+
+    assert check.passed
+
+
+def test_customer_cohorts_should_fail_with_duplicate_periods(
+    tmp_path: Path,
+) -> None:
+    database = create_analytics_database(tmp_path)
+
+    database.execute(
+        """
+        INSERT INTO analytics.customer_cohorts VALUES
+            ('2017-01-01', 1, 100, 75, 75.0)
+        """
+    )
+
+    results = analytics_quality_checks(database)
+
+    check = next(
+        result
+        for result in results
+        if result.name
+        == ("unique:analytics.customer_cohorts.cohort_month,months_since_first_purchase")
+    )
+
+    assert not check.passed
+
+
+def test_customer_cohorts_values_should_be_valid(
+    tmp_path: Path,
+) -> None:
+    database = create_analytics_database(tmp_path)
+
+    result = customer_cohorts_values_valid(database)
+
+    assert result.passed
+
+
+def test_customer_cohorts_should_fail_when_retained_exceeds_customers(
+    tmp_path: Path,
+) -> None:
+    database = create_analytics_database(tmp_path)
+
+    database.execute(
+        """
+        UPDATE analytics.customer_cohorts
+        SET retained_customers = 101
+        WHERE cohort_month = '2017-01-01'
+          AND months_since_first_purchase = 0
+        """
+    )
+
+    result = customer_cohorts_values_valid(database)
+
+    assert not result.passed
+    assert result.details["invalid_count"] == 1
+
+
+def test_customer_cohorts_should_fail_with_inconsistent_retention_rate(
+    tmp_path: Path,
+) -> None:
+    database = create_analytics_database(tmp_path)
+
+    database.execute(
+        """
+        UPDATE analytics.customer_cohorts
+        SET retention_rate = 50.0
+        WHERE cohort_month = '2017-01-01'
+          AND months_since_first_purchase = 1
+        """
+    )
+
+    result = customer_cohorts_values_valid(database)
+
+    assert not result.passed
+    assert result.details["invalid_count"] == 1
+
+
+def test_customer_cohorts_should_fail_with_zero_customers(
+    tmp_path: Path,
+) -> None:
+    database = create_analytics_database(tmp_path)
+
+    database.execute(
+        """
+        UPDATE analytics.customer_cohorts
+        SET customers = 0
+        WHERE cohort_month = '2017-01-01'
+          AND months_since_first_purchase = 0
+        """
+    )
+
+    result = customer_cohorts_values_valid(database)
+
+    assert not result.passed
+    assert result.details["invalid_count"] == 1

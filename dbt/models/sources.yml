@@ -1,0 +1,12 @@
+
+version: 2
+
+sources:
+  - name: raw
+    schema: raw
+    description: "Raw Olist dataset tables loaded by the Python ingestion pipeline."
+    tables:
+      - name: orders
+      - name: order_items
+      - name: order_payments
+      - name: customers

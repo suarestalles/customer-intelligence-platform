@@ -23,7 +23,8 @@ class CustomerCohorts:
                 FROM raw.orders AS o
                 INNER JOIN raw.customers AS c
                     ON o.customer_id = c.customer_id
-                WHERE o.order_purchase_timestamp IS NOT NULL
+                WHERE o.order_status = 'delivered'
+                    AND o.order_purchase_timestamp IS NOT NULL
             ),
 
             customer_first_purchase AS (

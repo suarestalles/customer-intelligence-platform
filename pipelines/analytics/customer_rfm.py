@@ -43,15 +43,15 @@ class CustomerRFM:
                     monetary,
 
                     NTILE(5) OVER (
-                        ORDER BY recency ASC
+                        ORDER BY recency DESC, customer_unique_id ASC
                     ) AS recency_score,
-                    
+
                     NTILE(5) OVER (
-                        ORDER BY frequency DESC
+                        ORDER BY frequency ASC, customer_unique_id ASC
                     ) AS frequency_score,
-                    
+
                     NTILE(5) OVER (
-                        ORDER BY monetary DESC
+                        ORDER BY monetary ASC, customer_unique_id ASC
                     ) AS monetary_score
                 FROM rfm
             )
