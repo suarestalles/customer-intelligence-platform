@@ -17,7 +17,11 @@ class Database:
         with self.connect() as connection:
             connection.execute(query)
 
-    def query(self, query: str, parameters: list[Any] | None = None) -> list[tuple]:
+    def query(
+        self,
+        query: str,
+        parameters: list[Any] | None = None,
+    ) -> list[tuple[Any, ...]]:
         with self.connect() as connection:
             if parameters:
                 result = connection.execute(query, parameters)

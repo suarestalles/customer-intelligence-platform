@@ -1,3 +1,4 @@
+# mypy: disable-error-code="import-untyped"
 from pathlib import Path
 from typing import Any
 
