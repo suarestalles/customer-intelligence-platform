@@ -1,7 +1,7 @@
 from pathlib import Path
 
-import pyarrow as pa
-import pyarrow.parquet as pq
+import pyarrow as pa  # type: ignore[import-untyped]
+import pyarrow.parquet as pq  # type: ignore[import-untyped]
 
 from pipelines.spark.readers import read_csv, read_parquet
 from pipelines.spark.session import create_spark_session

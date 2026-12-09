@@ -89,23 +89,31 @@ def reconcile_order_metrics(
         differences[column] = int((~equal).sum())
 
     # Compare numeric metrics with floating-point tolerance.
-    for column in NUMERIC_COLUMNS:
-        left = merged[f"{column}_spark"].to_numpy(dtype=float)
-        right = merged[f"{column}_duckdb"].to_numpy(dtype=float)
+    for numeric_column in NUMERIC_COLUMNS:
+        left_numeric = merged[f"{numeric_column}_spark"]
+        right_numeric = merged[f"{numeric_column}_duckdb"]
 
-        equal = np.isclose(
-            left,
-            right,
+        matches = np.isclose(
+            left_numeric.to_numpy(dtype=float),
+            right_numeric.to_numpy(dtype=float),
             rtol=1e-9,
             atol=1e-6,
             equal_nan=True,
         )
 
-        differences[column] = int((~equal).sum())
+        difference_count = int((~matches).sum())
 
-        if column != "total_items":
-            max_diff = float(np.nanmax(np.abs(left - right)))
-            print(f"{column} maximum absolute difference: {max_diff:.12f}")
+        differences[numeric_column] = difference_count
+
+        print(f"{numeric_column}: {difference_count} differences")
+
+        if numeric_column != "total_items":
+            max_diff = float(
+                np.nanmax(
+                    np.abs(left_numeric.to_numpy(dtype=float) - right_numeric.to_numpy(dtype=float))
+                )
+            )
+            print(f"{numeric_column} maximum absolute difference: {max_diff:.12f}")
 
     print("\nDifferences by column:")
 
