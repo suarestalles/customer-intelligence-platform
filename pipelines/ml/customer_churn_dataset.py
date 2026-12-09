@@ -18,6 +18,7 @@ class CustomerChurnDataset:
                     ) AS max_order_date
                 FROM raw.orders
                 WHERE order_purchase_timestamp IS NOT NULL
+                AND order_status = 'delivered'
             ),
 
             cutoff_date AS (
@@ -38,6 +39,7 @@ class CustomerChurnDataset:
                 CROSS JOIN cutoff_date
 
                 WHERE o.order_purchase_timestamp IS NOT NULL
+                AND o.order_status = 'delivered'
 
                     AND CAST(
                         o.order_purchase_timestamp AS DATE

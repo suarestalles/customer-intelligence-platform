@@ -73,16 +73,26 @@ def test_build_customer_rfm_generates_scores_and_segments() -> None:
             # All values tie, so customer_unique_id ASC
             # determines the NTILE assignment.
             assert row["recency_score"] == expected_score
-            assert row["frequency_score"] == expected_score
+            assert row["frequency_score"] == 1
             assert row["monetary_score"] == expected_score
 
-            assert row["rfm_score"] == expected_score * 3
+            assert row["rfm_score"] == (expected_score * 2) + 1
 
-        assert rows["customer-01"]["segment"] == "Lost"
-        assert rows["customer-03"]["segment"] == "At Risk"
-        assert rows["customer-05"]["segment"] == "Potential Loyalists"
-        assert rows["customer-07"]["segment"] == "Loyal Customers"
-        assert rows["customer-09"]["segment"] == "Champions"
+        expected_segments = {
+            "customer-01": "Low Value Inactive",
+            "customer-02": "Low Value Inactive",
+            "customer-03": "Low Value Inactive",
+            "customer-04": "Low Value Inactive",
+            "customer-05": "Other / Developing",
+            "customer-06": "Other / Developing",
+            "customer-07": "High Value One-Time",
+            "customer-08": "High Value One-Time",
+            "customer-09": "High Value One-Time",
+            "customer-10": "High Value One-Time",
+        }
+
+        for customer_id, expected_segment in expected_segments.items():
+            assert rows[customer_id]["segment"] == expected_segment
 
     finally:
         spark.stop()

@@ -20,6 +20,7 @@ def create_test_database(database_path: Path) -> Database:
         CREATE TABLE raw.orders (
             order_id VARCHAR,
             customer_id VARCHAR,
+            order_status VARCHAR,
             order_purchase_timestamp TIMESTAMP
         )
     """)
@@ -37,18 +38,20 @@ def create_test_database(database_path: Path) -> Database:
         INSERT INTO raw.customers VALUES
             ('C1', 'U1'),
             ('C2', 'U2'),
-            ('C3', 'U3')
+            ('C3', 'U3'),
+            ('C4', 'U4')
     """)
 
     database.execute("""
         INSERT INTO raw.orders VALUES
-            ('O1', 'C1', '2024-01-10 10:00:00'),
-            ('O2', 'C1', '2024-02-10 10:00:00'),
-
-            ('O3', 'C2', '2024-01-15 10:00:00'),
-            ('O4', 'C2', '2024-04-15 10:00:00'),
-
-            ('O5', 'C3', '2024-05-01 10:00:00')
+            ('O1', 'C1', 'delivered', '2024-01-10'),
+            ('O2', 'C1', 'delivered', '2024-02-10'),
+            ('O3', 'C2', 'delivered', '2024-01-15'),
+            ('O4', 'C2', 'delivered', '2024-04-15'),
+            ('O5', 'C3', 'delivered', '2024-05-01'),
+            ('O6', 'C4', 'delivered', '2024-01-20'),
+            ('O7', 'C4', 'canceled', '2024-02-20'),
+            ('O8', 'C3', 'canceled', '2024-06-01')
     """)
 
     database.execute("""
@@ -76,6 +79,7 @@ def test_churn_pipeline_should_build_dataset(
     database = create_test_database(database_path)
 
     ChurnPipeline(database).build_dataset()
+    ChurnPipeline(database).build_temporal_dataset()
 
     customer_features = database.query("""
         SELECT
@@ -94,11 +98,13 @@ def test_churn_pipeline_should_build_dataset(
     assert customer_features == [
         ("U1",),
         ("U2",),
+        ("U4",),
     ]
 
     assert churn_dataset == [
         ("U1",),
         ("U2",),
+        ("U4",),
     ]
 
     result = database.query("""
@@ -132,5 +138,14 @@ def test_churn_pipeline_should_build_dataset(
             1,
             80.00,
             0,
+        ),
+        (
+            "U4",
+            1,
+            0,
+            0.00,
+            1,
+            0.00,
+            1,
         ),
     ]

@@ -21,7 +21,8 @@ def create_test_database(database_path: Path) -> Database:
         CREATE TABLE raw.orders (
             order_id VARCHAR,
             customer_id VARCHAR,
-            order_purchase_timestamp TIMESTAMP
+            order_purchase_timestamp TIMESTAMP,
+            order_status VARCHAR
         );
 
         CREATE TABLE raw.order_items (
@@ -45,36 +46,12 @@ def create_test_database(database_path: Path) -> Database:
     database.execute(
         """
         INSERT INTO raw.orders VALUES
-            (
-                'order-1',
-                'customer-1',
-                '2024-01-01 10:00:00'
-            ),
-            (
-                'order-2',
-                'customer-1',
-                '2024-02-01 10:00:00'
-            ),
-            (
-                'order-3',
-                'customer-1',
-                '2024-04-15 10:00:00'
-            ),
-            (
-                'order-4',
-                'customer-2',
-                '2024-03-01 10:00:00'
-            ),
-            (
-                'order-5',
-                'customer-2',
-                '2024-06-30 10:00:00'
-            ),
-            (
-                'order-6',
-                'customer-3',
-                '2024-02-15 10:00:00'
-            );
+            ('order-1', 'customer-1', '2024-01-01 10:00:00', 'delivered'),
+            ('order-2', 'customer-1', '2024-02-01 10:00:00', 'delivered'),
+            ('order-3', 'customer-1', '2024-04-15 10:00:00', 'delivered'),
+            ('order-4', 'customer-2', '2024-03-01 10:00:00', 'delivered'),
+            ('order-5', 'customer-2', '2024-06-30 10:00:00', 'delivered'),
+            ('order-6', 'customer-3', '2024-02-15 10:00:00', 'delivered');
         """
     )
 
@@ -208,13 +185,7 @@ def test_customer_features_should_ignore_future_orders(
         """
     )
 
-    assert result == [
-        (
-            2,
-            3,
-            350.00,
-        )
-    ]
+    assert result == [(2, 3, 350.00)]
 
 
 def test_customer_features_should_not_duplicate_orders(

@@ -172,7 +172,7 @@ def create_analytics_database(tmp_path: Path) -> Database:
                 3,
                 3,
                 9,
-                'Potential Loyalists'
+                'Other / Developing'
             ),
             (
                 'unique-2',
@@ -208,7 +208,7 @@ def create_analytics_database(tmp_path: Path) -> Database:
                 3,
                 3,
                 9,
-                'Potential Loyalists'
+                'Other / Developing'
             ),
             (
                 'unique-2',

@@ -29,14 +29,15 @@ models:
           - not_null
 
       - name: segment
-        description: "Customer segment derived from the total RFM score."
-        data_tests:
+        tests:
           - not_null
           - accepted_values:
               arguments:
                 values:
                   - Champions
-                  - Loyal Customers
-                  - Potential Loyalists
-                  - At Risk
-                  - Lost
+                  - Loyal High Value
+                  - High Value One-Time
+                  - Recent One-Time Buyers
+                  - At Risk High Value
+                  - Low Value Inactive
+                  - Other / Developing

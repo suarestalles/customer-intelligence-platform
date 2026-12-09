@@ -3,7 +3,7 @@ from pyspark.sql import functions as F
 
 
 def build_customer_rfm(customer_metrics: DataFrame) -> DataFrame:
-    """Calculate RFM metrics, quintile scores, and customer segments."""
+    """Calculate RFM metrics, scores, and business-rule customer segments."""
 
     eligible_customers = customer_metrics.filter(F.col("total_orders") > 0)
 
@@ -26,11 +26,6 @@ def build_customer_rfm(customer_metrics: DataFrame) -> DataFrame:
         F.col("customer_unique_id").asc(),
     )
 
-    frequency_window = Window.orderBy(
-        F.col("frequency").asc(),
-        F.col("customer_unique_id").asc(),
-    )
-
     monetary_window = Window.orderBy(
         F.col("monetary").asc(),
         F.col("customer_unique_id").asc(),
@@ -38,7 +33,14 @@ def build_customer_rfm(customer_metrics: DataFrame) -> DataFrame:
 
     scores = (
         rfm.withColumn("recency_score", F.ntile(5).over(recency_window))
-        .withColumn("frequency_score", F.ntile(5).over(frequency_window))
+        .withColumn(
+            "frequency_score",
+            F.when(F.col("frequency") == 1, 1)
+            .when(F.col("frequency") == 2, 2)
+            .when(F.col("frequency") == 3, 3)
+            .when(F.col("frequency").between(4, 5), 4)
+            .otherwise(5),
+        )
         .withColumn("monetary_score", F.ntile(5).over(monetary_window))
         .withColumn(
             "rfm_score",
@@ -48,9 +50,37 @@ def build_customer_rfm(customer_metrics: DataFrame) -> DataFrame:
 
     return scores.withColumn(
         "segment",
-        F.when(F.col("rfm_score") >= 13, "Champions")
-        .when(F.col("rfm_score") >= 10, "Loyal Customers")
-        .when(F.col("rfm_score") >= 7, "Potential Loyalists")
-        .when(F.col("rfm_score") >= 4, "At Risk")
-        .otherwise("Lost"),
+        F.when(
+            (F.col("recency_score") >= 4)
+            & (F.col("frequency_score") >= 4)
+            & (F.col("monetary_score") >= 4),
+            "Champions",
+        )
+        .when(
+            (F.col("recency_score") >= 3)
+            & (F.col("frequency_score") >= 2)
+            & (F.col("monetary_score") >= 4),
+            "Loyal High Value",
+        )
+        .when(
+            (F.col("recency_score") >= 3)
+            & (F.col("frequency_score") == 1)
+            & (F.col("monetary_score") >= 4),
+            "High Value One-Time",
+        )
+        .when(
+            (F.col("recency_score") >= 4)
+            & (F.col("frequency_score") == 1)
+            & (F.col("monetary_score") <= 3),
+            "Recent One-Time Buyers",
+        )
+        .when(
+            (F.col("recency_score") <= 2) & (F.col("monetary_score") >= 4),
+            "At Risk High Value",
+        )
+        .when(
+            (F.col("recency_score") <= 2) & (F.col("monetary_score") <= 3),
+            "Low Value Inactive",
+        )
+        .otherwise("Other / Developing"),
     )

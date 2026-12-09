@@ -18,6 +18,14 @@ def create_training_data() -> pd.DataFrame:
                 "recency": 10,
                 "frequency": 10,
                 "monetary": 1000.0,
+                "orders_last_30_days": 2,
+                "orders_last_90_days": 4,
+                "orders_last_180_days": 6,
+                "orders_previous_90_days": 3,
+                "spend_last_30_days": 200.0,
+                "spend_last_90_days": 400.0,
+                "spend_last_180_days": 600.0,
+                "spend_previous_90_days": 300.0,
                 "churn": 0,
             },
             {
@@ -30,6 +38,14 @@ def create_training_data() -> pd.DataFrame:
                 "recency": 120,
                 "frequency": 2,
                 "monetary": 100.0,
+                "orders_last_30_days": 0,
+                "orders_last_90_days": 0,
+                "orders_last_180_days": 1,
+                "orders_previous_90_days": 1,
+                "spend_last_30_days": 0.0,
+                "spend_last_90_days": 0.0,
+                "spend_last_180_days": 50.0,
+                "spend_previous_90_days": 50.0,
                 "churn": 1,
             },
             {
@@ -42,6 +58,14 @@ def create_training_data() -> pd.DataFrame:
                 "recency": 20,
                 "frequency": 8,
                 "monetary": 800.0,
+                "orders_last_30_days": 1,
+                "orders_last_90_days": 3,
+                "orders_last_180_days": 5,
+                "orders_previous_90_days": 2,
+                "spend_last_30_days": 100.0,
+                "spend_last_90_days": 300.0,
+                "spend_last_180_days": 500.0,
+                "spend_previous_90_days": 200.0,
                 "churn": 0,
             },
             {
@@ -54,6 +78,14 @@ def create_training_data() -> pd.DataFrame:
                 "recency": 150,
                 "frequency": 1,
                 "monetary": 50.0,
+                "orders_last_30_days": 0,
+                "orders_last_90_days": 0,
+                "orders_last_180_days": 1,
+                "orders_previous_90_days": 1,
+                "spend_last_30_days": 0.0,
+                "spend_last_90_days": 0.0,
+                "spend_last_180_days": 50.0,
+                "spend_previous_90_days": 50.0,
                 "churn": 1,
             },
             {
@@ -66,6 +98,14 @@ def create_training_data() -> pd.DataFrame:
                 "recency": 15,
                 "frequency": 7,
                 "monetary": 700.0,
+                "orders_last_30_days": 1,
+                "orders_last_90_days": 3,
+                "orders_last_180_days": 4,
+                "orders_previous_90_days": 2,
+                "spend_last_30_days": 100.0,
+                "spend_last_90_days": 300.0,
+                "spend_last_180_days": 400.0,
+                "spend_previous_90_days": 200.0,
                 "churn": 0,
             },
             {
@@ -78,6 +118,14 @@ def create_training_data() -> pd.DataFrame:
                 "recency": 100,
                 "frequency": 3,
                 "monetary": 150.0,
+                "orders_last_30_days": 0,
+                "orders_last_90_days": 0,
+                "orders_last_180_days": 2,
+                "orders_previous_90_days": 2,
+                "spend_last_30_days": 0.0,
+                "spend_last_90_days": 0.0,
+                "spend_last_180_days": 100.0,
+                "spend_previous_90_days": 100.0,
                 "churn": 1,
             },
             {
@@ -90,6 +138,14 @@ def create_training_data() -> pd.DataFrame:
                 "recency": 12,
                 "frequency": 9,
                 "monetary": 900.0,
+                "orders_last_30_days": 2,
+                "orders_last_90_days": 4,
+                "orders_last_180_days": 6,
+                "orders_previous_90_days": 2,
+                "spend_last_30_days": 200.0,
+                "spend_last_90_days": 400.0,
+                "spend_last_180_days": 600.0,
+                "spend_previous_90_days": 200.0,
                 "churn": 0,
             },
             {
@@ -102,6 +158,14 @@ def create_training_data() -> pd.DataFrame:
                 "recency": 130,
                 "frequency": 2,
                 "monetary": 80.0,
+                "orders_last_30_days": 0,
+                "orders_last_90_days": 0,
+                "orders_last_180_days": 1,
+                "orders_previous_90_days": 1,
+                "spend_last_30_days": 0.0,
+                "spend_last_90_days": 0.0,
+                "spend_last_180_days": 40.0,
+                "spend_previous_90_days": 40.0,
                 "churn": 1,
             },
             {
@@ -114,6 +178,14 @@ def create_training_data() -> pd.DataFrame:
                 "recency": 25,
                 "frequency": 6,
                 "monetary": 600.0,
+                "orders_last_30_days": 0,
+                "orders_last_90_days": 2,
+                "orders_last_180_days": 4,
+                "orders_previous_90_days": 1,
+                "spend_last_30_days": 0.0,
+                "spend_last_90_days": 200.0,
+                "spend_last_180_days": 400.0,
+                "spend_previous_90_days": 100.0,
                 "churn": 0,
             },
             {
@@ -126,6 +198,14 @@ def create_training_data() -> pd.DataFrame:
                 "recency": 140,
                 "frequency": 1,
                 "monetary": 40.0,
+                "orders_last_30_days": 0,
+                "orders_last_90_days": 0,
+                "orders_last_180_days": 1,
+                "orders_previous_90_days": 1,
+                "spend_last_30_days": 0.0,
+                "spend_last_90_days": 0.0,
+                "spend_last_180_days": 40.0,
+                "spend_previous_90_days": 40.0,
                 "churn": 1,
             },
         ]
@@ -143,14 +223,38 @@ def test_churn_model_should_be_trained(tmp_path: Path) -> None:
 
     assert model_path.exists()
 
-    assert set(metrics) == {
-        "precision",
-        "recall",
-        "f1",
-        "roc_auc",
-    }
+    model_variants = ["dummy", "unweighted", "balanced"]
 
-    assert all(0.0 <= value <= 1.0 for value in metrics.values())
+    expected_metrics = [
+        "accuracy",
+        "balanced_accuracy",
+        "retention_precision",
+        "retention_recall",
+        "retention_f1",
+        "retention_average_precision",
+        "churn_precision",
+        "churn_recall",
+        "churn_f1",
+        "churn_roc_auc",
+    ]
+
+    for variant in model_variants:
+        for metric in expected_metrics:
+            metric_name = f"{variant}_{metric}"
+
+            assert metric_name in metrics
+            assert 0.0 <= metrics[metric_name] <= 1.0
+
+    confusion_metrics = [
+        "retention_correct",
+        "retention_misclassified_as_churn",
+        "churn_misclassified_as_retained",
+        "churn_correct",
+    ]
+
+    for variant in model_variants:
+        for metric in confusion_metrics:
+            assert metrics[f"{variant}_{metric}"] >= 0
 
 
 def test_churn_model_should_predict(
@@ -218,3 +322,31 @@ def test_churn_model_should_load_trained_model(
     loaded_model = model.load()
 
     assert loaded_model is not None
+
+
+def test_churn_model_should_compare_models_on_imbalanced_data(
+    tmp_path: Path,
+) -> None:
+    data = create_training_data()
+
+    majority_class = data[data["churn"] == 1]
+    minority_class = data[data["churn"] == 0]
+
+    imbalanced_data = pd.concat(
+        [
+            majority_class.loc[majority_class.index.repeat(10)],
+            minority_class,
+        ],
+        ignore_index=True,
+    )
+
+    model = ChurnModel(tmp_path / "models" / "churn.joblib")
+
+    metrics = model.train(imbalanced_data)
+
+    # The majority-class baseline predicts churn for every customer.
+    assert metrics["dummy_churn_recall"] == 1.0
+    assert metrics["dummy_retention_recall"] == 0.0
+
+    assert "balanced_retention_recall" in metrics
+    assert "unweighted_retention_recall" in metrics

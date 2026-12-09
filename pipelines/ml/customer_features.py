@@ -18,6 +18,7 @@ class CustomerFeatures:
                     ) AS max_order_date
                 FROM raw.orders
                 WHERE order_purchase_timestamp IS NOT NULL
+                AND order_status = 'delivered'
             ),
 
             cutoff_date AS (
@@ -39,6 +40,7 @@ class CustomerFeatures:
                     ON o.customer_id = c.customer_id
 
                 WHERE o.order_purchase_timestamp IS NOT NULL
+                AND o.order_status = 'delivered'
             ),
 
             historical_orders AS (

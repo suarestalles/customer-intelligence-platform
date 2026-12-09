@@ -68,7 +68,7 @@ def test_customer_churn_should_be_created(tmp_path: Path) -> None:
                 3,
                 3,
                 9,
-                'Potential Loyalists'
+                'Other / Developing'
             ),
             (
                 'C3',

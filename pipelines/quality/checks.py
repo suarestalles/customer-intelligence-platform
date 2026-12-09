@@ -553,10 +553,12 @@ def rfm_segments_valid(
 ) -> QualityCheckResult:
     valid_segments = (
         "Champions",
-        "Loyal Customers",
-        "Potential Loyalists",
-        "At Risk",
-        "Lost",
+        "Loyal High Value",
+        "High Value One-Time",
+        "Recent One-Time Buyers",
+        "At Risk High Value",
+        "Low Value Inactive",
+        "Other / Developing",
     )
 
     placeholders = ", ".join("?" for _ in valid_segments)

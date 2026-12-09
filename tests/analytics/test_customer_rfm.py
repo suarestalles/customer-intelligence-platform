@@ -105,8 +105,10 @@ def test_customer_rfm_should_generate_scores(tmp_path: Path) -> None:
 
         assert segment in {
             "Champions",
-            "Loyal Customers",
-            "Potential Loyalists",
-            "At Risk",
-            "Lost",
+            "Loyal High Value",
+            "High Value One-Time",
+            "Recent One-Time Buyers",
+            "At Risk High Value",
+            "Low Value Inactive",
+            "Other / Developing",
         }
