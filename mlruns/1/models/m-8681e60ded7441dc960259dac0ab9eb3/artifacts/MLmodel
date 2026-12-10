@@ -1,0 +1,37 @@
+artifact_path: file:C:/Users/Talles/Documents/Projects/customer-intelligence-platform/mlruns/1/models/m-8681e60ded7441dc960259dac0ab9eb3/artifacts
+flavors:
+  python_function:
+    env:
+      conda: conda.yaml
+      virtualenv: python_env.yaml
+    loader_module: mlflow.sklearn
+    model_path: model.skops
+    predict_fn: predict
+    python_version: 3.12.12
+  sklearn:
+    code: null
+    pickled_model: model.skops
+    serialization_format: skops
+    sklearn_version: 1.9.0
+    skops_trusted_types:
+    - pipelines.ml.customer_clustering_pipeline.validate_and_transform_features
+is_signature_from_type_hint: false
+mlflow_version: 3.18.1
+model_id: m-8681e60ded7441dc960259dac0ab9eb3
+model_size_bytes: 408992
+model_uuid: m-8681e60ded7441dc960259dac0ab9eb3
+prompts: null
+run_id: 7c2d7ccde13b461984ebf05aca8b3186
+saved_input_example_info:
+  artifact_path: input_example.json
+  pandas_orient: split
+  serving_input_path: serving_input_example.json
+  type: dataframe
+signature:
+  inputs: '[{"type": "double", "name": "recency", "required": true}, {"type": "double",
+    "name": "frequency", "required": true}, {"type": "double", "name": "monetary",
+    "required": true}]'
+  outputs: '[{"type": "tensor", "tensor-spec": {"dtype": "int32", "shape": [-1]}}]'
+  params: null
+type_hint_from_example: false
+utc_time_created: '2026-12-10 11:44:07.565635'

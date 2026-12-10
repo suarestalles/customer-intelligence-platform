@@ -1,0 +1,27 @@
+{
+    "experiment": "customer-clustering",
+    "source_table": "dbt_dev.customer_features",
+    "customer_count": 93358,
+    "feature_columns": [
+        "recency",
+        "frequency",
+        "monetary"
+    ],
+    "algorithm": "KMeans",
+    "cluster_count": 4,
+    "model_id": "m-9875936022834469ab29a97d5c334799",
+    "model_uri": "models:/m-9875936022834469ab29a97d5c334799",
+    "reload_predictions_match": true,
+    "acceptance": {
+        "accepted": true,
+        "checks": {
+            "silhouette": true,
+            "davies_bouldin": true,
+            "minimum_cluster_size": true,
+            "initialization_stability": true,
+            "sample_stability": true
+        },
+        "minimum_cluster_pct": 3.0002784978255748,
+        "customer_count": 93358
+    }
+}

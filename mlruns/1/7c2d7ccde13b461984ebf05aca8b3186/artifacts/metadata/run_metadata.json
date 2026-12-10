@@ -1,0 +1,20 @@
+{
+    "experiment": "customer-clustering",
+    "source_table": "dbt_dev.customer_features",
+    "customer_count": 93358,
+    "feature_columns": [
+        "recency",
+        "frequency",
+        "monetary"
+    ],
+    "log_transform_columns": [
+        "frequency",
+        "monetary"
+    ],
+    "scaler": "StandardScaler",
+    "algorithm": "KMeans",
+    "cluster_count": 4,
+    "model_uri": "models:/m-8681e60ded7441dc960259dac0ab9eb3",
+    "model_id": "m-8681e60ded7441dc960259dac0ab9eb3",
+    "reload_predictions_match": true
+}
