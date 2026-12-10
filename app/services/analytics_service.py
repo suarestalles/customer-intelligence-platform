@@ -4,6 +4,12 @@ from app.repositories.analytics_repo import AnalyticsRepository
 from app.schemas.analytics_schema import (
     CategoryAnalyticsListResponse,
     CategoryAnalyticsResponse,
+    ClusterCustomerListResponse,
+    ClusterCustomerResponse,
+    ClusterDistributionResponse,
+    ClusterListResponse,
+    ClusterModelMetadataResponse,
+    CustomerClusterResponse,
     CustomerCohortResponse,
     CustomerResponse,
     CustomerRFMResponse,
@@ -14,6 +20,10 @@ from app.schemas.analytics_schema import (
     ProductAnalyticsListResponse,
     ProductAnalyticsResponse,
     RevenueResponse,
+    RFMClusterComparisonCellResponse,
+    RFMClusterComparisonResponse,
+    RFMClusterProfileCellResponse,
+    RFMClusterProfilesResponse,
 )
 
 
@@ -196,3 +206,180 @@ class AnalyticsService:
             )
             for row in rows
         ]
+
+    def get_clusters(self) -> ClusterListResponse:
+        rows = self.repository.get_cluster_distribution()
+
+        if not rows:
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail="Customer clusters have not been generated.",
+            )
+
+        metadata = self.repository.get_cluster_model_metadata()
+
+        if metadata is None:
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail="Customer cluster model metadata is unavailable.",
+            )
+
+        profile_rows = self.repository.get_cluster_profiles()
+
+        profiles_by_cluster = {int(row[0]): row for row in profile_rows}
+
+        clusters = []
+
+        for row in rows:
+            cluster_id = int(row[0])
+
+            profile = profiles_by_cluster.get(cluster_id)
+
+            if profile is None:
+                raise HTTPException(
+                    status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                    detail=f"Profile data unavailable for cluster {cluster_id}.",
+                )
+
+            clusters.append(
+                ClusterDistributionResponse(
+                    cluster_id=cluster_id,
+                    customer_count=int(row[1]),
+                    percentage=float(row[2]),
+                    avg_recency=float(profile[2]),
+                    median_recency=float(profile[3]),
+                    avg_frequency=float(profile[4]),
+                    avg_monetary=float(profile[5]),
+                    median_monetary=float(profile[6]),
+                    total_revenue=float(profile[7]),
+                    revenue_share=float(profile[8]),
+                    repeat_customer_percentage=float(profile[9]),
+                )
+            )
+
+        model = ClusterModelMetadataResponse(
+            model_name=str(metadata[0]),
+            model_version=str(metadata[1]),
+            model_alias=str(metadata[2]),
+            model_run_id=str(metadata[3]),
+            inference_timestamp=metadata[4],
+            batch_id=str(metadata[5]),
+            source_table=str(metadata[6]),
+        )
+
+        return ClusterListResponse(
+            total_customers=sum(cluster.customer_count for cluster in clusters),
+            clusters=clusters,
+            model=model,
+        )
+
+    def get_customer_cluster(
+        self,
+        customer_id: str,
+    ) -> CustomerClusterResponse:
+        row = self.repository.get_customer_cluster(customer_id)
+
+        if row is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Customer cluster not found.",
+            )
+
+        return CustomerClusterResponse(
+            customer_id=str(row[0]),
+            cluster_id=int(row[1]),
+            model_version=str(row[2]),
+            model_alias=str(row[3]),
+            inference_timestamp=row[4],
+        )
+
+    def get_cluster_customers(
+        self,
+        cluster_id: int,
+        limit: int = 50,
+        offset: int = 0,
+    ) -> ClusterCustomerListResponse:
+        total_customers, rows = self.repository.get_cluster_customers(
+            cluster_id,
+            limit,
+            offset,
+        )
+
+        customers = [
+            ClusterCustomerResponse(
+                customer_id=str(row[0]),
+                cluster_id=int(row[1]),
+                total_orders=int(row[2]),
+                total_spent=float(row[3]),
+                recency=int(row[4]),
+                frequency=int(row[5]),
+                monetary=float(row[6]),
+            )
+            for row in rows
+        ]
+
+        return ClusterCustomerListResponse(
+            cluster_id=cluster_id,
+            total_customers=total_customers,
+            customers=customers,
+        )
+
+    def get_rfm_cluster_comparison(
+        self,
+    ) -> RFMClusterComparisonResponse:
+        rows = self.repository.get_rfm_cluster_comparison()
+
+        if not rows:
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail="RFM and clustering data are not available.",
+            )
+
+        cells = [
+            RFMClusterComparisonCellResponse(
+                rfm_segment=row[0],
+                cluster_id=int(row[1]),
+                customer_count=int(row[2]),
+                segment_percentage=float(row[3]),
+                cluster_percentage=float(row[4]),
+            )
+            for row in rows
+        ]
+
+        return RFMClusterComparisonResponse(
+            total_customers=sum(cell.customer_count for cell in cells),
+            cells=cells,
+        )
+
+    def get_rfm_cluster_profiles(self) -> RFMClusterProfilesResponse:
+        rows = self.repository.get_rfm_cluster_profiles()
+
+        if not rows:
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail="RFM and cluster profile data is not available",
+            )
+
+        cells = [
+            RFMClusterProfileCellResponse(
+                rfm_segment=row[0],
+                cluster_id=row[1],
+                customer_count=row[2],
+                segment_percentage=row[3],
+                cluster_percentage=row[4],
+                avg_recency=row[5],
+                median_recency=row[6],
+                avg_frequency=row[7],
+                avg_monetary=row[8],
+                median_monetary=row[9],
+                total_revenue=row[10],
+                revenue_share=row[11],
+                repeat_customer_percentage=row[12],
+            )
+            for row in rows
+        ]
+
+        return RFMClusterProfilesResponse(
+            total_customers=sum(cell.customer_count for cell in cells),
+            cells=cells,
+        )

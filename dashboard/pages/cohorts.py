@@ -140,7 +140,7 @@ retention_matrix = df.pivot(
 
 retention_matrix = retention_matrix.sort_index()
 
-retention_matrix.index = retention_matrix.index.strftime("%Y-%m")
+retention_matrix.index = pd.to_datetime(retention_matrix.index).strftime("%Y-%m")
 
 retention_matrix.columns = [f"Month {int(month)}" for month in retention_matrix.columns]
 

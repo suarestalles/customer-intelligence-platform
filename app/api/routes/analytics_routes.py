@@ -1,9 +1,12 @@
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Path, Query
 
 from app.core.database import get_database
 from app.repositories.analytics_repo import AnalyticsRepository
 from app.schemas.analytics_schema import (
     CategoryAnalyticsListResponse,
+    ClusterCustomerListResponse,
+    ClusterListResponse,
+    CustomerClusterResponse,
     CustomerCohortResponse,
     CustomerResponse,
     CustomerRFMResponse,
@@ -12,6 +15,8 @@ from app.schemas.analytics_schema import (
     KPIResponse,
     ProductAnalyticsListResponse,
     RevenueResponse,
+    RFMClusterComparisonResponse,
+    RFMClusterProfilesResponse,
 )
 from app.services.analytics_service import AnalyticsService
 from pipelines.warehouse.database_config import Database
@@ -97,3 +102,58 @@ def get_customer_cohorts(
     service: AnalyticsService = Depends(get_analytics_service),
 ) -> list[CustomerCohortResponse]:
     return service.get_customer_cohorts()
+
+
+@router.get("/clusters", response_model=ClusterListResponse)
+def get_clusters(
+    service: AnalyticsService = Depends(get_analytics_service),
+) -> ClusterListResponse:
+    return service.get_clusters()
+
+
+@router.get(
+    "/customer/{customer_id}/cluster",
+    response_model=CustomerClusterResponse,
+)
+def get_customer_cluster(
+    customer_id: str,
+    service: AnalyticsService = Depends(get_analytics_service),
+) -> CustomerClusterResponse:
+    return service.get_customer_cluster(customer_id)
+
+
+@router.get(
+    "/clusters/{cluster_id}/customers",
+    response_model=ClusterCustomerListResponse,
+)
+def get_cluster_customers(
+    cluster_id: int = Path(ge=0),
+    limit: int = Query(default=50, ge=1, le=100),
+    offset: int = Query(default=0, ge=0),
+    service: AnalyticsService = Depends(get_analytics_service),
+) -> ClusterCustomerListResponse:
+    return service.get_cluster_customers(
+        cluster_id=cluster_id,
+        limit=limit,
+        offset=offset,
+    )
+
+
+@router.get(
+    "/segmentation/comparison",
+    response_model=RFMClusterComparisonResponse,
+)
+def get_rfm_cluster_comparison(
+    service: AnalyticsService = Depends(get_analytics_service),
+) -> RFMClusterComparisonResponse:
+    return service.get_rfm_cluster_comparison()
+
+
+@router.get(
+    "/segmentation/profiles",
+    response_model=RFMClusterProfilesResponse,
+)
+def get_rfm_cluster_profiles(
+    service: AnalyticsService = Depends(get_analytics_service),
+) -> RFMClusterProfilesResponse:
+    return service.get_rfm_cluster_profiles()

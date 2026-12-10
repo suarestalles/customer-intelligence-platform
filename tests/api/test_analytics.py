@@ -1,3 +1,4 @@
+import pytest
 from fastapi.testclient import TestClient
 
 from app.main import app
@@ -5,7 +6,7 @@ from app.main import app
 client = TestClient(app)
 
 
-def test_get_segments_should_return_success():
+def test_get_segments_should_return_success() -> None:
     response = client.get("/api/v1/analytics/segments")
 
     assert response.status_code == 200
@@ -54,13 +55,13 @@ def test_get_kpis_should_return_kpi_data() -> None:
     assert data["average_order_value"] >= 0
 
 
-def test_get_revenue_should_return_success():
+def test_get_revenue_should_return_success() -> None:
     response = client.get("/api/v1/analytics/revenue")
 
     assert response.status_code == 200
 
 
-def test_get_revenue_should_return_revenue_data():
+def test_get_revenue_should_return_revenue_data() -> None:
     response = client.get("/api/v1/analytics/revenue")
 
     assert response.status_code == 200
@@ -75,7 +76,7 @@ def test_get_revenue_should_return_revenue_data():
     assert "monthly" in data
 
 
-def test_get_revenue_should_return_valid_values():
+def test_get_revenue_should_return_valid_values() -> None:
     response = client.get("/api/v1/analytics/revenue")
 
     assert response.status_code == 200
@@ -92,7 +93,7 @@ def test_get_revenue_should_return_valid_values():
     assert data["average_order_value"] >= 0
 
 
-def test_get_revenue_should_return_monthly_data():
+def test_get_revenue_should_return_monthly_data() -> None:
     response = client.get("/api/v1/analytics/revenue")
 
     assert response.status_code == 200
@@ -118,7 +119,7 @@ def test_get_revenue_should_return_monthly_data():
     assert month["average_order_value"] >= 0
 
 
-def test_get_customers_should_return_success():
+def test_get_customers_should_return_success() -> None:
     response = client.get("/api/v1/analytics/customers")
 
     assert response.status_code == 200
@@ -128,7 +129,7 @@ def test_get_customers_should_return_success():
     assert isinstance(data, list)
 
 
-def test_get_customers_should_return_customer_data():
+def test_get_customers_should_return_customer_data() -> None:
     response = client.get("/api/v1/analytics/customers")
 
     assert response.status_code == 200
@@ -150,7 +151,7 @@ def test_get_customers_should_return_customer_data():
     # assert "segment" in customer
 
 
-def test_get_customers_should_return_valid_values():
+def test_get_customers_should_return_valid_values() -> None:
     response = client.get("/api/v1/analytics/customers")
 
     assert response.status_code == 200
@@ -174,7 +175,7 @@ def test_get_customers_should_return_valid_values():
     assert customer["customer_lifetime_days"] >= 0
 
 
-def test_get_customers_should_respect_limit():
+def test_get_customers_should_respect_limit() -> None:
     response = client.get("/api/v1/analytics/customers?limit=5")
 
     assert response.status_code == 200
@@ -184,7 +185,7 @@ def test_get_customers_should_respect_limit():
     assert len(data) <= 5
 
 
-def test_get_customers_should_filter_by_segment():
+def test_get_customers_should_filter_by_segment() -> None:
     response = client.get("/api/v1/analytics/customers?segment=Champions")
 
     assert response.status_code == 200
@@ -198,7 +199,7 @@ def test_get_customers_should_filter_by_segment():
 
 
 # VERIFICAR SOBRE O UNIQUE_ID NO BANCO DE DADOS
-# def test_get_customer_detail_should_return_customer_data():
+# def test_get_customer_detail_should_return_customer_data() -> None:
 #     response = client.get(
 #         "/api/v1/analytics/customers/290c77bc529b7ac935b93aa66c333dc3"
 #     )
@@ -221,13 +222,14 @@ def test_get_customers_should_filter_by_segment():
 #     assert "rfm_score" in data
 
 
-def test_get_customer_detail_should_return_not_found():
-    response = client.get("/api/v1/analytics/customers/ad21c59c0840e6cb83a9ceb5573f8159")
+def test_get_customer_detail_should_return_not_found() -> None:
+    response = client.get("/api/v1/analytics/customer/ad21c59c0840e6cb83a9ceb5573f8159")
 
     assert response.status_code == 404
+    assert response.json()["detail"] == "Customer not found!"
 
 
-def test_get_products_should_return_success():
+def test_get_products_should_return_success() -> None:
     response = client.get("/api/v1/analytics/products")
 
     assert response.status_code == 200
@@ -238,7 +240,7 @@ def test_get_products_should_return_success():
     assert "products" in data
 
 
-def test_get_products_should_return_product_data():
+def test_get_products_should_return_product_data() -> None:
     response = client.get("/api/v1/analytics/products")
 
     assert response.status_code == 200
@@ -258,7 +260,7 @@ def test_get_products_should_return_product_data():
     assert "average_item_price" in product
 
 
-def test_get_products_should_return_valid_values():
+def test_get_products_should_return_valid_values() -> None:
     response = client.get("/api/v1/analytics/products")
 
     assert response.status_code == 200
@@ -278,7 +280,7 @@ def test_get_products_should_return_valid_values():
     assert product["average_item_price"] >= 0
 
 
-def test_get_products_should_respect_limit():
+def test_get_products_should_respect_limit() -> None:
     response = client.get("/api/v1/analytics/products?limit=5")
 
     assert response.status_code == 200
@@ -288,7 +290,7 @@ def test_get_products_should_respect_limit():
     assert len(data["products"]) <= 5
 
 
-def test_get_products_should_filter_by_category():
+def test_get_products_should_filter_by_category() -> None:
     response = client.get("/api/v1/analytics/products?category=beleza_saude")
 
     assert response.status_code == 200
@@ -301,7 +303,7 @@ def test_get_products_should_filter_by_category():
         assert product["product_category"] == "beleza_saude"
 
 
-def test_get_product_categories_should_return_success():
+def test_get_product_categories_should_return_success() -> None:
     response = client.get("/api/v1/analytics/products/categories")
 
     assert response.status_code == 200
@@ -312,7 +314,7 @@ def test_get_product_categories_should_return_success():
     assert "categories" in data
 
 
-def test_get_product_categories_should_return_category_data():
+def test_get_product_categories_should_return_category_data() -> None:
     response = client.get("/api/v1/analytics/products/categories")
 
     assert response.status_code == 200
@@ -331,7 +333,7 @@ def test_get_product_categories_should_return_category_data():
     assert "total_freight" in category
 
 
-def test_get_product_categories_should_return_valid_values():
+def test_get_product_categories_should_return_valid_values() -> None:
     response = client.get("/api/v1/analytics/products/categories")
 
     assert response.status_code == 200
@@ -349,3 +351,39 @@ def test_get_product_categories_should_return_valid_values():
     assert category["total_orders"] >= 0
     assert category["total_revenue"] >= 0
     assert category["total_freight"] >= 0
+
+
+@pytest.mark.parametrize(
+    "endpoint",
+    [
+        "/api/v1/analytics/customers",
+        "/api/v1/analytics/products",
+        "/api/v1/analytics/products/categories",
+    ],
+)
+@pytest.mark.parametrize("limit", [0, 101, -1])
+def test_paginated_endpoints_should_reject_invalid_limit(
+    endpoint: str,
+    limit: int,
+) -> None:
+    response = client.get(endpoint, params={"limit": limit})
+
+    assert response.status_code == 422
+
+
+@pytest.mark.parametrize(
+    "endpoint",
+    [
+        "/api/v1/analytics/customers",
+        "/api/v1/analytics/products",
+        "/api/v1/analytics/products/categories",
+    ],
+)
+@pytest.mark.parametrize("offset", [-1, -10])
+def test_paginated_endpoints_should_reject_negative_offset(
+    endpoint: str,
+    offset: int,
+) -> None:
+    response = client.get(endpoint, params={"offset": offset})
+
+    assert response.status_code == 422
