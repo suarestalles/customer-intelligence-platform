@@ -1,0 +1,98 @@
+# ==================================
+# Git
+# ==================================
+
+.git/
+.gitignore
+.github/
+
+# ==================================
+# Python environments
+# ==================================
+
+.venv/
+.venv.broken/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# ==================================
+# Secrets and local configuration
+# ==================================
+
+.env
+.env.*
+.streamlit/secrets.toml
+
+# ==================================
+# Python tooling
+# ==================================
+
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+.coverage
+.coverage.*
+htmlcov/
+
+# ==================================
+# Local editor configuration
+# ==================================
+
+.vscode/
+.vs-code/
+.idea/
+
+# ==================================
+# Generated data and databases
+# ==================================
+
+data/warehouse/
+data/external/
+data/interim/
+data/processed/
+data/output/
+
+*.duckdb
+*.duckdb.wal
+*.sqlite
+*.sqlite3
+
+# ==================================
+# MLflow and ML artifacts
+# ==================================
+
+mlflow.db*
+mlruns/
+mlartifacts/
+artifacts/
+checkpoints/
+
+# ==================================
+# PySpark
+# ==================================
+
+spark-warehouse/
+metastore_db/
+derby.log/
+
+# ==================================
+# dbt generated files
+# ==================================
+
+dbt/target/
+dbt/dbt_packages/
+dbt/logs/
+
+# ==================================
+# Other generated files
+# ==================================
+
+logs/
+temp/
+tmp/
+*.log
+.ipynb_checkpoints/

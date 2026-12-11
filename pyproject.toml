@@ -21,12 +21,12 @@ dependencies = [
     "prefect>=3.9.5",
     "pyspark==4.3.0",
     "mlflow>=3.18.1",
+    "httpx2>=2.9.1",
 ]
 
 [dependency-groups]
 dev = [
     "dbt-duckdb>=1.11.1",
-    "httpx2>=2.9.1",
     "mypy>=1.18.2",
     "pandas-stubs>=3.1.2.261202",
     "pre-commit>=4.2.0",

@@ -1,4 +1,3 @@
-```gitignore
 # ==================================
 # Python
 # ==================================
@@ -175,5 +174,10 @@ derby.log
 dbt/target/
 dbt/dbt_packages/
 dbt/logs/
-```
 
+
+# Broken/local environments
+.venv.broken/
+
+# Non-standard local editor settings
+.vs-code/

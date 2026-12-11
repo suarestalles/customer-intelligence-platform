@@ -1,16 +1,29 @@
-import os
 from pathlib import Path
 
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Setting(BaseSettings):
-    app_name: str = os.getenv("APP_NAME", "Customer Intelligence Platform")
-    version: str = os.getenv("APP_VERSION", "0.1.0")
-    environment: str = os.getenv("APP_ENV", "development")
-    log_level: str = os.getenv("LOG_LEVEL", "INFO")
-    database_path: Path = Path(
-        os.getenv("DATABASE_PATH", "data/warehouse/customer_intelligence.duckdb")
+    app_name: str = Field(
+        default="Customer Intelligence Platform",
+        validation_alias="APP_NAME",
+    )
+    version: str = Field(
+        default="0.1.0",
+        validation_alias="APP_VERSION",
+    )
+    environment: str = Field(
+        default="development",
+        validation_alias="APP_ENV",
+    )
+    log_level: str = Field(
+        default="INFO",
+        validation_alias="LOG_LEVEL",
+    )
+    database_path: Path = Field(
+        default=Path("data/warehouse/customer_intelligence.duckdb"),
+        validation_alias="DATABASE_PATH",
     )
 
     model_config = SettingsConfigDict(

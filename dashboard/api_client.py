@@ -93,8 +93,8 @@ class AnalyticsAPIClient:
     def get_customer_summary(self) -> dict[str, Any]:
         return self._get_dict("/api/v1/analytics/customers/summary")
 
-    def get_customer_cohorts(self) -> dict[str, Any]:
-        return self._get_dict("/api/v1/analytics/cohorts")
+    def get_customer_cohorts(self) -> list[dict[str, Any]]:
+        return self._get_list_of_dicts("/api/v1/analytics/cohorts")
 
     def get_clusters(self) -> dict[str, Any]:
         return self._get_dict("/api/v1/analytics/clusters")
