@@ -1,4 +1,4 @@
-from dashboard.pages.clusters import (
+from dashboard.utils.cluster_profiles import (
     build_profile_table,
     describe_cluster,
     get_numeric_value,
