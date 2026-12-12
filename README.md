@@ -5,7 +5,7 @@ An end-to-end **Marketing Analytics and Customer Intelligence Platform** built w
 
 The project demonstrates a complete data workflow, from raw e-commerce data ingestion to analytical modeling, customer segmentation, machine learning experimentation, model lifecycle management, API delivery, and interactive business intelligence.
 
-**Project status:** Completed core development milestones. Local Docker deployment, automated tests, code quality checks, and CI validation are implemented.
+**Project status:** Core development and post-M7 hardening completed. Automated tests, code quality checks, Docker builds, and GitHub Actions CI validation are passing.
 
 ---
 
@@ -277,6 +277,56 @@ RFM remains the primary operational segmentation, while K-Means provides additio
 
 ---
 
+## Selected Business Findings
+
+The analysis of the Olist dataset produced several relevant
+customer and revenue insights.
+
+### Revenue Concentration
+
+- High Value One-Time and At Risk High Value customers
+  represent 38.40% of analyzed customers.
+- Together, these segments account for 70.02% of
+  historical delivered revenue.
+- This highlights the importance of understanding
+  high-value customers beyond purchase frequency alone.
+
+### Repeat Purchase Behavior
+
+- Repeat customers generated an average historical
+  delivered revenue of R$260.05.
+- One-time customers generated an average of R$137.96.
+- This is an observed association, not evidence that
+  repeat purchases or marketing campaigns caused higher spending.
+
+### Customer Clustering
+
+The selected four-cluster K-Means solution demonstrated
+strong stability across repeated initializations and
+subsampling experiments.
+
+- Silhouette score: 0.3709.
+- Initialization stability (mean ARI): 0.9888.
+- Subsampling stability (mean ARI): 0.9943.
+
+The model provides an additional behavioral perspective
+alongside the rule-based RFM segmentation.
+
+### Predictive Modeling Findings
+
+- Churn classification showed limited predictive signal
+  under severe class imbalance.
+- The naive baseline outperformed the evaluated
+  alternatives in weekly sales forecasting.
+- Neither experiment was presented as a production-ready
+  predictive service.
+
+These findings reflect the limitations of the available
+historical dataset and help identify opportunities for
+future event-based marketing analytics.
+
+---
+
 ## Machine Learning Experiments
 
 ### Churn Prediction
@@ -527,7 +577,7 @@ Generated datasets, local databases, model artifacts, and secrets are excluded f
 | M5 | Machine Learning and Marketing Analytics | Completed |
 | M6 | MLOps and Model Lifecycle | Completed |
 | M7 | API, Dashboard and BI | Completed |
-| Post-M7 | Repository hygiene, Docker, CI and documentation | In progress |
+| Post-M7 | Repository hygiene, Docker, CI and documentation | Completed |
 
 ---
 
@@ -566,4 +616,4 @@ Future work may explore event-driven ingestion, campaign attribution, richer beh
 
 ## License
 
-This project is licensed under the MIT License. See [LICENSE](LICENSE).
+This project is licensed under the MIT License. See [LICENSE.md](LICENSE.md).
