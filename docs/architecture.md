@@ -651,13 +651,13 @@ The CI workflow includes:
 ```text
 Push / Pull Request
         |
-        +----------------------+
-        |                      |
-        v                      v
- Code Quality              Docker Build
+        +---------------------------+
+        |                           |
+        v                           v
+ Code Quality                  Docker Build
         |
         v
- Dependency Validation
+ Dependency Installation
         |
         v
  Ruff Format Check
@@ -669,7 +669,16 @@ Push / Pull Request
  MyPy
         |
         v
- Pytest
+ Download Olist Dataset
+        |
+        v
+ Load Raw Data
+        |
+        v
+ Build Analytics
+        |
+        v
+ Automated Tests
 ```
 
 The quality job validates:
@@ -678,7 +687,10 @@ The quality job validates:
 - Code formatting.
 - Linting.
 - Static type checking.
-- Automated tests.
+- Dataset availability through automated download.
+- Raw data loading.
+- Analytical model construction.
+- Automated tests against the prepared analytical environment.
 
 The Docker job validates that the application images can be built.
 
